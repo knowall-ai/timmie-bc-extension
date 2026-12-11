@@ -116,6 +116,10 @@ https://api.businesscentral.dynamics.com/v2.0/{tenant}/{environment}/api/knowall
 https://api.businesscentral.dynamics.com/v2.0/{tenant}/{environment}/api/knowall/thyme/v1.0/companies({companyId})/planReviewRequests
 https://api.businesscentral.dynamics.com/v2.0/{tenant}/{environment}/api/knowall/thyme/v1.0/companies({companyId})/timesheetReviewRequests
 https://api.businesscentral.dynamics.com/v2.0/{tenant}/{environment}/api/knowall/thyme/v1.0/companies({companyId})/thymeSetup
+https://api.businesscentral.dynamics.com/v2.0/{tenant}/{environment}/api/knowall/thyme/v1.0/companies({companyId})/opportunities
+https://api.businesscentral.dynamics.com/v2.0/{tenant}/{environment}/api/knowall/thyme/v1.0/companies({companyId})/salesQuotes
+https://api.businesscentral.dynamics.com/v2.0/{tenant}/{environment}/api/knowall/thyme/v1.0/companies({companyId})/customers
+https://api.businesscentral.dynamics.com/v2.0/{tenant}/{environment}/api/knowall/thyme/v1.0/companies({companyId})/contacts
 ----
 
 === Projects API (Page 50100)
@@ -753,6 +757,29 @@ in companies added later. As a fallback, the Thyme Setup page (50113) and the AP
 it when opened by a user with write permission; a read-only user sees an empty result instead
 of an error.
 
+=== Sales Record Audit APIs (Pages 50126-50129)
+
+Read-only pages over base-app tables, adding who created and last changed each record:
+`opportunities` (Opportunity, page 50126), `salesQuotes` (Sales Header filtered to Document Type =
+Quote, page 50127), `customers` (Customer, page 50128) and `contacts` (Contact, page 50129). Insert,
+modify and delete are not allowed. Each has the record's number and name or description, and:
+
+[cols="1,1,1", options="header"]
+|===
+| API Field | Source | Notes
+
+| id | SystemId | Primary key (GUID)
+| systemCreatedAt / systemModifiedAt | SystemCreatedAt / SystemModifiedAt | Filterable
+| systemCreatedBy / systemModifiedBy | SystemCreatedBy / SystemModifiedBy | User security ID; filterable
+| createdByUserName / modifiedByUserName | User."User Name" | Calculated, not filterable
+| createdByFullName / modifiedByFullName | User."Full Name" | Calculated, not filterable
+| createdByEmail / modifiedByEmail | User."Authentication Email", else "Contact Email" | Calculated, not filterable
+|===
+
+Codeunit 50110 `Thyme User Lookup` reads each user once per request. Without read access to the
+User table the names are blank rather than an error. The standard API v2.0 has the dates but not
+who, and the salesperson code isn't maintained, so it can't be used to count activity per person.
+
 === Users (Standard BC API)
 
 For user information, use BC's built-in https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/api/dynamics_user_get[Automation API]:
@@ -793,6 +820,10 @@ Returns `userSecurityId`, `userName`, `displayName`, `state`, `expiryDate`, `con
 | Thyme Plan Review Changes API | Page 50120
 | Thyme Plan Review Requests API | Page 50121
 | Thyme TS Review Requests API | Page 50124
+| Thyme Opportunities API | Page 50126
+| Thyme Sales Quotes API | Page 50127
+| Thyme Customers API | Page 50128
+| Thyme Contacts API | Page 50129
 | Thyme Timesheet Review | Table 50100
 | Thyme Timesheet Review Line | Table 50101
 | Thyme Time Suggestion | Table 50102
@@ -827,10 +858,11 @@ Returns `userSecurityId`, `userName`, `displayName`, `state`, `expiryDate`, `con
 | Thyme Source Link Events | Codeunit 50105
 | Thyme Connected Accounts | Codeunit 50106
 | Thyme Plan Review Apply | Codeunit 50107
-| (Reserved for future pages) | Page 50125-50199
+| (Reserved for future pages) | Page 50125, 50130-50199
 | Thyme Project Notes | Codeunit 50108
 | Thyme Project Customer | Codeunit 50109
-| (Reserved for future codeunits) | Codeunit 50110-50199
+| Thyme User Lookup | Codeunit 50110
+| (Reserved for future codeunits) | Codeunit 50111-50199
 |===
 
 == Security
