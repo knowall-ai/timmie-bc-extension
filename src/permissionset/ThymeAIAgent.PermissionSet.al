@@ -9,6 +9,10 @@
 /// D365 permission sets.
 /// It also writes AI plan reviews, their findings and proposed changes, and works through plan
 /// review requests and timesheet review requests.
+/// It reads who created and last changed opportunities, sales quotes, customers and contacts
+/// (the opportunities, salesQuotes, customers and contacts APIs), for the team's daily scorecard.
+/// The records themselves still come from the standard D365 permission sets (for example D365 READ),
+/// and the names and emails need read access to the User table (left blank without it).
 /// </summary>
 permissionset 50100 "THYME AI AGENT"
 {
@@ -27,5 +31,10 @@ permissionset 50100 "THYME AI AGENT"
         tabledata "Thyme Plan Review Request" = RIMD,
         tabledata "Thyme Timesheet Review Request" = RIMD,
         tabledata "Thyme Agent Heartbeat" = RIMD,
-        tabledata "Thyme Project Source Link" = RIMD;
+        tabledata "Thyme Project Source Link" = RIMD,
+        page "Thyme Opportunities API" = X,
+        page "Thyme Sales Quotes API" = X,
+        page "Thyme Customers API" = X,
+        page "Thyme Contacts API" = X,
+        codeunit "Thyme User Lookup" = X;
 }

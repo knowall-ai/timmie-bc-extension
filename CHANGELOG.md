@@ -2,6 +2,21 @@
 
 Notable changes to the Thyme BC Extension. Versions match `app.json`.
 
+## 1.29.0.0
+
+### Added
+
+- Read-only `opportunities` (page 50126), `salesQuotes` (page 50127, Sales Header with Document Type
+  = Quote), `customers` (page 50128) and `contacts` (page 50129), with who created and last changed
+  each record: `systemCreatedAt`, `systemCreatedBy`, `systemModifiedAt`, `systemModifiedBy`, and the
+  users' `createdByUserName` / `createdByFullName` / `createdByEmail` and `modifiedBy...` equivalents
+  from the User table (email is the Authentication Email, else the Contact Email). For counting each
+  person's or agent's sales activity in the daily scorecard: the standard API v2.0 has the dates but
+  not who, and the salesperson code isn't kept up to date. Filter on the dates and IDs; the names
+  are blank for callers who can't read the User table.
+- Codeunit 50110 `Thyme User Lookup` resolves the users once per request. `THYME AI AGENT` lists the
+  new pages; reading the records still needs the standard D365 permission sets.
+
 ## 1.27.0.4
 
 ### Fixed
