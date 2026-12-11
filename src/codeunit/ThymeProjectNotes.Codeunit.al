@@ -53,6 +53,11 @@ codeunit 50108 "Thyme Project Notes"
             Error(NoteNotFoundErr);
         if not IsMine(RecordLink) then
             Error(NotYourNoteErr);
+        // The API returns notes cut to the buffer's length: an edit of a longer one would
+        // overwrite its end, so those are changed in Business Central instead
+        RecordLink.CalcFields(Note);
+        if StrLen(RecordLinkManagement.ReadNote(RecordLink)) > MaxStrLen(NoteBuffer.Note) then
+            Error(NoteTooLongErr, MaxStrLen(NoteBuffer.Note));
         RecordLinkManagement.WriteNote(RecordLink, NoteText);
         RecordLink.Modify(true);
         NoteBuffer.Reset();
@@ -136,4 +141,5 @@ codeunit 50108 "Thyme Project Notes"
         EmptyNoteErr: Label 'A note needs some text.';
         NoteNotFoundErr: Label 'That project note doesn''t exist.';
         NotYourNoteErr: Label 'Only the person who wrote a note can change it.';
+        NoteTooLongErr: Label 'This note is longer than %1 characters, so change it in Business Central.', Comment = '%1 = the longest note the API can edit';
 }
