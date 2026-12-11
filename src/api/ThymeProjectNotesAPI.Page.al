@@ -112,12 +112,16 @@ page 50123 "Thyme Project Notes API"
         Updated: Record "Thyme Project Note" temporary;
     begin
         // Only the text changes; the project, author and date stay as they were
+        if Rec."Job No." <> xRec."Job No." then
+            Error(MoveNoteErr);
         ProjectNotes.UpdateNote(Rec."Link ID", Rec.Note, Updated);
         Rec := Updated;
+        Rec.Modify();
         exit(false);
     end;
 
     var
         ProjectNotes: Codeunit "Thyme Project Notes";
         Loaded: Boolean;
+        MoveNoteErr: Label 'A note can''t be moved to another project. Add it there instead.';
 }
