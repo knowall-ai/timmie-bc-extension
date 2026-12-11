@@ -143,7 +143,8 @@ codeunit 50100 "Thyme Time Sheet Actions"
     var
         TimeSheetLine: Record "Time Sheet Line";
         LineToReopen: Record "Time Sheet Line";
-        NothingElseToReopen: Boolean;
+        ReopenedCount: Integer;
+        SkippedApproved: Boolean;
     begin
         // Approved lines this user may reopen must have no posted time: check all of them
         // first, so a refusal leaves the time sheet exactly as it was
@@ -155,9 +156,6 @@ codeunit 50100 "Thyme Time Sheet Actions"
                     Error(PostedLinesErr, TimeSheetHeader."No.");
             until TimeSheetLine.Next() = 0;
 
-        TimeSheetLine.SetFilter(Status, '%1|%2', TimeSheetLine.Status::Submitted, TimeSheetLine.Status::Rejected);
-        NothingElseToReopen := TimeSheetLine.IsEmpty();
-
         TimeSheetLine.SetFilter(Status, '%1|%2|%3',
             TimeSheetLine.Status::Submitted,
             TimeSheetLine.Status::Rejected,
@@ -168,10 +166,14 @@ codeunit 50100 "Thyme Time Sheet Actions"
                     // Status is filtered on, so change a copy rather than the loop record
                     LineToReopen.Get(TimeSheetLine."Time Sheet No.", TimeSheetLine."Line No.");
                     ReopenLine(LineToReopen);
+                    ReopenedCount += 1;
                 end else
-                    if NothingElseToReopen then
-                        Error(NotAllowedToReopenApprovedErr, TimeSheetHeader."No.");
+                    SkippedApproved := true;
             until TimeSheetLine.Next() = 0;
+
+        // Only approved time this user may not reopen: say why nothing happened
+        if (ReopenedCount = 0) and SkippedApproved then
+            Error(NotAllowedToReopenApprovedErr, TimeSheetHeader."No.");
     end;
 
     /// <summary>
