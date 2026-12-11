@@ -8,8 +8,12 @@
 /// Add one, as the signed-in user:
 ///   POST .../projectNotes  { "jobNo": "PR00010", "note": "Blocked on the Azure database" }
 ///
+/// Correct one you wrote (isMine is true), e.g. a typo; it keeps its date:
+///   PATCH .../projectNotes({id})  { "note": "Blocked on the Azure database" }
+///
 /// Who can do what: anyone who can read the project can read and add its notes, as in
-/// Business Central. Notes aren't changed or deleted here (do that in Business Central).
+/// Business Central; only a note's author can change it. Notes aren't deleted here (do that
+/// in Business Central).
 ///
 /// Endpoint: /api/knowall/thyme/v1.0/companies({companyId})/projectNotes
 /// </summary>
@@ -29,7 +33,7 @@ page 50123 "Thyme Project Notes API"
     DelayedInsert = true;
     ODataKeyFields = "Link ID";
     Extensible = false;
-    ModifyAllowed = false;
+    ModifyAllowed = true;
     DeleteAllowed = false;
 
     layout
@@ -66,6 +70,11 @@ page 50123 "Thyme Project Notes API"
                     Caption = 'Created By Name';
                     Editable = false;
                 }
+                field(isMine; Rec."Is Mine")
+                {
+                    Caption = 'Is Mine';
+                    Editable = false;
+                }
             }
         }
     }
@@ -73,11 +82,16 @@ page 50123 "Thyme Project Notes API"
     trigger OnFindRecord(Which: Text): Boolean
     var
         JobNo: Code[20];
+        LinkId: Integer;
     begin
-        // Loaded once per request, for the project the filter names
+        // Loaded once per request: the project the filter names, or the one note a
+        // request by id (GET or PATCH projectNotes({id})) names
         if not Loaded then begin
             JobNo := CopyStr(Rec.GetFilter("Job No."), 1, MaxStrLen(JobNo));
-            ProjectNotes.LoadNotes(JobNo, Rec);
+            if (JobNo = '') and Evaluate(LinkId, Rec.GetFilter("Link ID")) then
+                ProjectNotes.LoadNote(LinkId, Rec)
+            else
+                ProjectNotes.LoadNotes(JobNo, Rec);
             Loaded := true;
         end;
         exit(Rec.Find(Which));
@@ -90,6 +104,16 @@ page 50123 "Thyme Project Notes API"
         ProjectNotes.AddNote(Rec."Job No.", Rec.Note, Added);
         Rec := Added;
         Rec.Insert();
+        exit(false);
+    end;
+
+    trigger OnModifyRecord(): Boolean
+    var
+        Updated: Record "Thyme Project Note" temporary;
+    begin
+        // Only the text changes; the project, author and date stay as they were
+        ProjectNotes.UpdateNote(Rec."Link ID", Rec.Note, Updated);
+        Rec := Updated;
         exit(false);
     end;
 
