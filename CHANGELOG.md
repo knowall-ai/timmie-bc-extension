@@ -2,6 +2,16 @@
 
 Notable changes to the Thyme BC Extension. Versions match `app.json`.
 
+## 1.28.0.0
+
+### Added
+
+- Correct your own project note: `PATCH projectNotes({id}) { "note": "..." }` replaces its text, e.g.
+  to fix a typo, keeping its date and author. Only the note's author can change it; it can't be moved
+  to another project, and a note longer than the 2,048 characters the API returns is changed in
+  Business Central instead, so its end isn't lost.
+- `isMine` on `projectNotes`: the note was written by the signed-in user, so Thyme offers the edit.
+
 ## 1.27.0.4
 
 ### Fixed
