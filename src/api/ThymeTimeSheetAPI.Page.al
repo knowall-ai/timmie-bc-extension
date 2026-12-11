@@ -84,9 +84,16 @@ page 50102 "Thyme Time Sheet API"
         }
     }
 
+    trigger OnOpenPage()
+    var
+        RecordSecurity: Codeunit "Thyme Record Security";
+    begin
+        IsTimeSheetAdmin := RecordSecurity.IsTimeSheetAdmin();
+    end;
+
     trigger OnAfterGetRecord()
     begin
-        CanApproveSheet := ThymeSheetActions.CanApprove(Rec);
+        CanApproveSheet := ThymeSheetActions.CanApprove(Rec, IsTimeSheetAdmin);
     end;
 
     /// <summary>
@@ -98,6 +105,7 @@ page 50102 "Thyme Time Sheet API"
         ThymeActions: Codeunit "Thyme Time Sheet Actions";
     begin
         ThymeActions.InitTimeSheetFromApi(Rec);
+        CanApproveSheet := ThymeActions.CanApprove(Rec, IsTimeSheetAdmin);
         exit(true);
     end;
 
@@ -177,4 +185,5 @@ page 50102 "Thyme Time Sheet API"
     var
         ThymeSheetActions: Codeunit "Thyme Time Sheet Actions";
         CanApproveSheet: Boolean;
+        IsTimeSheetAdmin: Boolean;
 }
