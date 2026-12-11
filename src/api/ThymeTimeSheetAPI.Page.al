@@ -68,6 +68,13 @@ page 50102 "Thyme Time Sheet API"
                 {
                     Caption = 'Approved Exists';
                 }
+                // The signed-in user is this time sheet's approver (or a time sheet
+                // administrator), so can approve it and reopen it once approved
+                field(canApprove; CanApproveSheet)
+                {
+                    Caption = 'Can Approve';
+                    Editable = false;
+                }
                 field(lastModifiedDateTime; Rec.SystemModifiedAt)
                 {
                     Caption = 'Last Modified DateTime';
@@ -76,6 +83,11 @@ page 50102 "Thyme Time Sheet API"
             }
         }
     }
+
+    trigger OnAfterGetRecord()
+    begin
+        CanApproveSheet := ThymeSheetActions.CanApprove(Rec);
+    end;
 
     /// <summary>
     /// Applies the same setup as BC's "Create Time Sheets" batch job before inserting,
@@ -144,7 +156,8 @@ page 50102 "Thyme Time Sheet API"
     end;
 
     /// <summary>
-    /// Reopens a rejected or approved time sheet for editing.
+    /// Reopens a submitted, rejected or approved time sheet for editing. Approved: only its
+    /// approver or a time sheet administrator, and not once posted.
     /// POST /timeSheets({id})/Microsoft.NAV.reopen
     /// </summary>
     [ServiceEnabled]
@@ -160,4 +173,8 @@ page 50102 "Thyme Time Sheet API"
         ActionContext.AddEntityKey(Rec.FieldNo(SystemId), Rec.SystemId);
         ActionContext.SetResultCode(WebServiceActionResultCode::Updated);
     end;
+
+    var
+        ThymeSheetActions: Codeunit "Thyme Time Sheet Actions";
+        CanApproveSheet: Boolean;
 }

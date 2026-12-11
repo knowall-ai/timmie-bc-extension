@@ -7,6 +7,8 @@ codeunit 50100 "Thyme Time Sheet Actions"
     var
         TimeSheetOverlapErr: Label 'A time sheet already exists for resource %1 covering %2. Overlapping time sheets are not allowed.', Comment = '%1 = resource number, %2 = starting date';
         NotAllowedToCreateErr: Label 'You are not allowed to create a time sheet for resource %1. Only the resource''s time sheet owner or approver, or a time sheet administrator, can create one.', Comment = '%1 = resource number';
+        NotAllowedToReopenApprovedErr: Label 'Only the approver of time sheet %1, or a time sheet administrator, can reopen it once approved.', Comment = '%1 = time sheet number';
+        PostedLinesErr: Label 'Time sheet %1 has approved time that is already posted to the project, so it can''t be reopened. Correct posted time in Business Central with a project journal.', Comment = '%1 = time sheet number';
 
     /// <summary>
     /// Prepares a new Time Sheet Header created through the API so that it matches
@@ -127,22 +129,66 @@ codeunit 50100 "Thyme Time Sheet Actions"
     end;
 
     /// <summary>
-    /// Reopens a rejected or approved time sheet by reopening all non-open lines.
+    /// Reopens a submitted, rejected or approved time sheet by reopening all non-open lines.
+    /// Approved lines can be reopened only by the time sheet's approver or a time sheet
+    /// administrator, and only while they aren't posted; they go back to Open, so the
+    /// corrected time sheet is submitted and approved again.
     /// </summary>
     procedure ReopenTimeSheet(var TimeSheetHeader: Record "Time Sheet Header")
     var
         TimeSheetLine: Record "Time Sheet Line";
-        TimeSheetApprovalMgt: Codeunit "Time Sheet Approval Management";
     begin
+        TimeSheetLine.SetRange("Time Sheet No.", TimeSheetHeader."No.");
+        TimeSheetLine.SetRange(Status, TimeSheetLine.Status::Approved);
+        if not TimeSheetLine.IsEmpty() then begin
+            CheckMayReopenApproved(TimeSheetHeader);
+            TimeSheetLine.SetRange(Posted, true);
+            if not TimeSheetLine.IsEmpty() then
+                Error(PostedLinesErr, TimeSheetHeader."No.");
+        end;
+
+        TimeSheetLine.Reset();
         TimeSheetLine.SetRange("Time Sheet No.", TimeSheetHeader."No.");
         TimeSheetLine.SetFilter(Status, '%1|%2|%3',
             TimeSheetLine.Status::Submitted,
             TimeSheetLine.Status::Rejected,
             TimeSheetLine.Status::Approved);
-        if TimeSheetLine.FindSet() then
+        if TimeSheetLine.FindSet(true) then
             repeat
-                TimeSheetApprovalMgt.ReopenSubmitted(TimeSheetLine);
+                ReopenLine(TimeSheetLine);
             until TimeSheetLine.Next() = 0;
+    end;
+
+    /// <summary>
+    /// Whether the current user may approve this time sheet, and so reopen it once approved:
+    /// its approver, or a time sheet administrator.
+    /// </summary>
+    procedure CanApprove(TimeSheetHeader: Record "Time Sheet Header"): Boolean
+    var
+        RecordSecurity: Codeunit "Thyme Record Security";
+    begin
+        if (TimeSheetHeader."Approver User ID" <> '') and (UpperCase(TimeSheetHeader."Approver User ID") = UpperCase(UserId())) then
+            exit(true);
+        exit(RecordSecurity.IsTimeSheetAdmin());
+    end;
+
+    local procedure CheckMayReopenApproved(TimeSheetHeader: Record "Time Sheet Header")
+    begin
+        if not CanApprove(TimeSheetHeader) then
+            Error(NotAllowedToReopenApprovedErr, TimeSheetHeader."No.");
+    end;
+
+    // An approved line goes back to Submitted (BC's ReopenApproved), then to Open
+    local procedure ReopenLine(var TimeSheetLine: Record "Time Sheet Line")
+    var
+        TimeSheetApprovalMgt: Codeunit "Time Sheet Approval Management";
+    begin
+        if TimeSheetLine.Status = TimeSheetLine.Status::Approved then begin
+            TimeSheetApprovalMgt.ReopenApproved(TimeSheetLine);
+            TimeSheetLine.Get(TimeSheetLine."Time Sheet No.", TimeSheetLine."Line No.");
+        end;
+        if TimeSheetLine.Status in [TimeSheetLine.Status::Submitted, TimeSheetLine.Status::Rejected] then
+            TimeSheetApprovalMgt.ReopenSubmitted(TimeSheetLine);
     end;
 
     /// <summary>
@@ -170,8 +216,14 @@ codeunit 50100 "Thyme Time Sheet Actions"
     /// </summary>
     procedure ReopenTimeSheetLine(var TimeSheetLine: Record "Time Sheet Line")
     var
-        TimeSheetApprovalMgt: Codeunit "Time Sheet Approval Management";
+        TimeSheetHeader: Record "Time Sheet Header";
     begin
-        TimeSheetApprovalMgt.ReopenSubmitted(TimeSheetLine);
+        if TimeSheetLine.Status = TimeSheetLine.Status::Approved then begin
+            TimeSheetHeader.Get(TimeSheetLine."Time Sheet No.");
+            CheckMayReopenApproved(TimeSheetHeader);
+            if TimeSheetLine.Posted then
+                Error(PostedLinesErr, TimeSheetLine."Time Sheet No.");
+        end;
+        ReopenLine(TimeSheetLine);
     end;
 }

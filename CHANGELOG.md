@@ -2,6 +2,20 @@
 
 Notable changes to the Thyme BC Extension. Versions match `app.json`.
 
+## 1.29.0.0
+
+### Added
+
+- `canApprove` on `timeSheets`: the signed-in user is the time sheet's approver or a time sheet
+  administrator, so Thyme can let them approve it, and reopen and correct it once approved.
+
+### Fixed
+
+- `reopen` on an approved time sheet (or line) now reopens it: approved lines go back through BC's
+  own ReopenApproved to Open, so the corrected time sheet is submitted and approved again. Only the
+  approver or a time sheet administrator can reopen approved time, and not once it's posted to the
+  project (correct posted time with a project journal).
+
 ## 1.27.0.4
 
 ### Fixed
