@@ -54,6 +54,10 @@ Once deployed, the APIs are available at:
 .../api/knowall/thyme/v1.0/companies({companyId})/agentHeartbeats
 .../api/knowall/thyme/v1.0/companies({companyId})/dayNotes
 .../api/knowall/thyme/v1.0/companies({companyId})/thymeSetup
+.../api/knowall/thyme/v1.0/companies({companyId})/opportunities
+.../api/knowall/thyme/v1.0/companies({companyId})/salesQuotes
+.../api/knowall/thyme/v1.0/companies({companyId})/customers
+.../api/knowall/thyme/v1.0/companies({companyId})/contacts
 ```
 
 For user information, use BC's standard Automation API:
@@ -653,6 +657,41 @@ missing, `GET` returns an empty list for read-only callers until a user with wri
 (`THYME ADMIN`) opens the Thyme Setup page or calls `GET /thymeSetup`, which creates it.
 Updating it needs the `THYME ADMIN` permission set.
 
+### Sales record audit APIs (who created and changed what)
+
+Read-only lists of opportunities, sales quotes, customers and contacts with who created and last
+changed each record, so activity can be counted per person or agent (the team's daily scorecard).
+The standard API v2.0 has the dates (`lastModifiedDateTime`) but not who, and the salesperson code
+isn't kept up to date, so it can't stand in.
+
+| Endpoint | Source | Record fields |
+|----------|--------|---------------|
+| `opportunities` (page 50126) | Opportunity | `number`, `description`, `contactNo`, `contactCompanyNo`, `salespersonCode`, `status`, `creationDate`, `dateClosed` |
+| `salesQuotes` (page 50127) | Sales Header, Document Type = Quote | `number`, `sellToCustomerNo`, `sellToCustomerName`, `sellToContactNo`, `opportunityNo`, `salespersonCode`, `documentDate`, `status`, `currencyCode` |
+| `customers` (page 50128) | Customer | `number`, `name`, `salespersonCode`, `blocked` |
+| `contacts` (page 50129) | Contact | `number`, `name`, `type`, `companyNo`, `companyName`, `salespersonCode` |
+
+Every one also has `id` (SystemId) and:
+
+| Field | Description |
+|-------|-------------|
+| `systemCreatedAt` / `systemModifiedAt` | When the record was created and last changed (UTC) |
+| `systemCreatedBy` / `systemModifiedBy` | The user's security ID (User table); a Microsoft Entra application (an agent) is a user too |
+| `createdByUserName` / `modifiedByUserName` | The user's User Name |
+| `createdByFullName` / `modifiedByFullName` | The user's Full Name |
+| `createdByEmail` / `modifiedByEmail` | The user's Authentication Email (their sign-in), or Contact Email when that is blank |
+
+```
+GET /opportunities?$filter=systemCreatedAt ge 2026-12-10T00:00:00Z and systemCreatedAt lt 2026-12-11T00:00:00Z
+GET /salesQuotes?$filter=systemModifiedAt ge 2026-12-10T00:00:00Z&$select=number,systemModifiedAt,modifiedByEmail
+GET /contacts?$filter=systemCreatedBy eq 9a2c4f1e-0000-0000-0000-000000000000
+```
+Filter on the dates and the IDs; the names and emails are looked up per row and can't be filtered
+on. They are blank when the caller can't read the User table, and when no creator is recorded (blank
+`systemCreatedBy`, e.g. records from before Business Central kept it). `systemModifiedBy` is the
+last change only, not every change. Nothing can be created, changed or deleted here. Anyone who can
+read the records in Business Central can read them; `THYME AI AGENT` lists the pages.
+
 ### Users (Standard BC API)
 
 For user information, use BC's built-in [Automation API](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/api/dynamics_user_get):
@@ -766,7 +805,11 @@ thyme-bc-extension/
 │   │   ├── ThymePlanReviewChangesAPI.Page.al   # Plan Review Changes (page 50120)
 │   │   ├── ThymePlanReviewRequestsAPI.Page.al  # Plan Review Requests (page 50121)
 │   │   ├── ThymeTimesheetReviewRequestsAPI.Page.al # Timesheet Review Requests (page 50124)
-│   │   └── ThymeDayNotesAPI.Page.al            # Day Notes (page 50122)
+│   │   ├── ThymeDayNotesAPI.Page.al            # Day Notes (page 50122)
+│   │   ├── ThymeOpportunitiesAPI.Page.al       # Opportunities, who created/changed (page 50126)
+│   │   ├── ThymeSalesQuotesAPI.Page.al         # Sales Quotes, who created/changed (page 50127)
+│   │   ├── ThymeCustomersAPI.Page.al           # Customers, who created/changed (page 50128)
+│   │   └── ThymeContactsAPI.Page.al            # Contacts, who created/changed (page 50129)
 │   ├── page/
 │   │   ├── ThymeSetup.Page.al                  # Thyme Setup card (page 50113)
 │   │   └── ThymeProjectSourceLinks.Page.al     # Linked sources part on the Project Card (page 50117)
@@ -781,6 +824,7 @@ thyme-bc-extension/
 │       ├── ThymeUpgrade.Codeunit.al            # Creates Thyme Setup on upgrade (codeunit 50102)
 │       ├── ThymeRecordSecurity.Codeunit.al     # Row-level security for reviews and suggestions, source link edit rights (codeunit 50104)
 │       ├── ThymeProjectSourceLinkEvents.Codeunit.al # Deletes a project's source links with it (codeunit 50105)
+│       ├── ThymeUserLookup.Codeunit.al         # User name and email for created/modified by (codeunit 50110)
 │       └── ThymeCompanyInitialize.Codeunit.al  # Creates Thyme Setup in new companies (codeunit 50103)
 └── .vscode/
     ├── launch.json                             # Debug configuration
