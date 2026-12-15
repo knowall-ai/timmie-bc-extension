@@ -59,6 +59,8 @@ permissionset 50101 "THYME USER"
         // Indirect only: lets codeunit "Thyme Connected Accounts" save a person's own GitHub
         // username after its row-level check; it gives no direct right to change resources.
         tabledata Resource = m,
+        // Indirect: reopening approved time checks none of it is posted (Thyme Time Sheet Actions)
+        tabledata "Time Sheet Posting Entry" = r,
         page "Thyme Projects API" = X,
         page "Thyme Job Tasks API" = X,
         page "Thyme Time Sheet API" = X,
