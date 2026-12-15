@@ -29,6 +29,7 @@ This is a Business Central (BC) AL extension that provides custom API endpoints 
 - `src/api/ThymePlanReviewChangesAPI.Page.al` - Plan Review Changes API: planning-line changes a finding proposes, applied from Thyme (page 50120, table 50109)
 - `src/api/ThymePlanReviewRequestsAPI.Page.al` - Plan Review Requests API: ask the agent to review a subject-week now (page 50121, table 50110, status enum 50108)
 - `src/api/ThymeTimesheetReviewRequestsAPI.Page.al` - Timesheet Review Requests API: ask the agent to review a time sheet again now (page 50124, table 50113, status enum 50109); owner, approver, Thyme admins and the agent read and create, only the agent changes
+- `src/api/ThymeOpportunitiesAPI.Page.al`, `ThymeSalesQuotesAPI.Page.al`, `ThymeCustomersAPI.Page.al`, `ThymeContactsAPI.Page.al` - read-only Opportunities, Sales Quotes (Sales Header, Document Type = Quote), Customers and Contacts with who created and last changed each record (system fields plus user name, full name and email), for the daily scorecard (pages 50126-50129); `src/codeunit/ThymeUserLookup.Codeunit.al` resolves and caches the users (codeunit 50110)
 - `src/api/ThymeSetupAPI.Page.al` - Thyme Setup API, single record (page 50112, table 50103 `Thyme Setup`)
 - `src/page/ThymeSetup.Page.al` - Thyme Setup card (page 50113)
 - `src/tableextension/ThymeResource.TableExt.al` - Resource billable target fields 50100-50101 and weekly capacity / flexible working days fields 50102-50104, GitHub username field 50105 (table extension 50100)
@@ -75,6 +76,10 @@ Endpoints available at:
 /api/knowall/thyme/v1.0/companies({id})/planReviewRequests
 /api/knowall/thyme/v1.0/companies({id})/timesheetReviewRequests
 /api/knowall/thyme/v1.0/companies({id})/thymeSetup
+/api/knowall/thyme/v1.0/companies({id})/opportunities
+/api/knowall/thyme/v1.0/companies({id})/salesQuotes
+/api/knowall/thyme/v1.0/companies({id})/customers
+/api/knowall/thyme/v1.0/companies({id})/contacts
 ```
 
 For user information, use BC's standard Automation API:

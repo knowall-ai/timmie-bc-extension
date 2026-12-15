@@ -10,7 +10,7 @@ codeunit 50100 "Thyme Time Sheet Actions"
     var
         TimeSheetOverlapErr: Label 'A time sheet already exists for resource %1 covering %2. Overlapping time sheets are not allowed.', Comment = '%1 = resource number, %2 = starting date';
         NotAllowedToCreateErr: Label 'You are not allowed to create a time sheet for resource %1. Only the resource''s time sheet owner or approver, or a time sheet administrator, can create one.', Comment = '%1 = resource number';
-        NotAllowedToReopenApprovedErr: Label 'Only the approver of time sheet %1, or a time sheet administrator, can reopen its approved time.', Comment = '%1 = time sheet number';
+        NotAllowedToReopenApprovedErr: Label 'Only the approver recorded on the approved lines of time sheet %1, or a time sheet administrator, can reopen them.', Comment = '%1 = time sheet number';
         PostedLinesErr: Label 'Time sheet %1 has approved time that is already posted (to a project, or as an absence), so it can''t be reopened. Correct posted time in Business Central with a journal.', Comment = '%1 = time sheet number';
 
     /// <summary>
@@ -152,7 +152,7 @@ codeunit 50100 "Thyme Time Sheet Actions"
         TimeSheetLine.SetRange(Status, TimeSheetLine.Status::Approved);
         if TimeSheetLine.FindSet() then
             repeat
-                if CanReopenApprovedLine(TimeSheetHeader, TimeSheetLine) and HasPostedTime(TimeSheetLine) then
+                if CanReopenApprovedLine(TimeSheetLine) and HasPostedTime(TimeSheetLine) then
                     Error(PostedLinesErr, TimeSheetHeader."No.");
             until TimeSheetLine.Next() = 0;
 
@@ -162,7 +162,7 @@ codeunit 50100 "Thyme Time Sheet Actions"
             TimeSheetLine.Status::Approved);
         if TimeSheetLine.FindSet() then
             repeat
-                if (TimeSheetLine.Status <> TimeSheetLine.Status::Approved) or CanReopenApprovedLine(TimeSheetHeader, TimeSheetLine) then begin
+                if (TimeSheetLine.Status <> TimeSheetLine.Status::Approved) or CanReopenApprovedLine(TimeSheetLine) then begin
                     // Status is filtered on, so change a copy rather than the loop record
                     LineToReopen.Get(TimeSheetLine."Time Sheet No.", TimeSheetLine."Line No.");
                     ReopenLine(LineToReopen);
@@ -205,17 +205,16 @@ codeunit 50100 "Thyme Time Sheet Actions"
         exit(not TimeSheetLine.IsEmpty());
     end;
 
-    // The line's own approver (set when it was submitted) decides, as in BC's own check;
-    // the time sheet's approver when the line has none
-    local procedure CanReopenApprovedLine(TimeSheetHeader: Record "Time Sheet Header"; TimeSheetLine: Record "Time Sheet Line"): Boolean
+    // The line's own approver (set when it was submitted) decides, as in BC's own check. BC
+    // refuses a line with no approver to all but an administrator, whoever the time sheet's
+    // approver is, so allowing it here would fail the whole reopen
+    local procedure CanReopenApprovedLine(TimeSheetLine: Record "Time Sheet Line"): Boolean
     var
         RecordSecurity: Codeunit "Thyme Record Security";
     begin
         if RecordSecurity.IsTimeSheetAdmin() then
             exit(true);
-        if TimeSheetLine."Approver ID" <> '' then
-            exit(IsCurrentUser(TimeSheetLine."Approver ID"));
-        exit(IsCurrentUser(TimeSheetHeader."Approver User ID"));
+        exit(IsCurrentUser(TimeSheetLine."Approver ID"));
     end;
 
     local procedure IsCurrentUser(UserName: Text): Boolean
@@ -271,12 +270,9 @@ codeunit 50100 "Thyme Time Sheet Actions"
     /// Reopens a specific time sheet line for editing.
     /// </summary>
     procedure ReopenTimeSheetLine(var TimeSheetLine: Record "Time Sheet Line")
-    var
-        TimeSheetHeader: Record "Time Sheet Header";
     begin
         if TimeSheetLine.Status = TimeSheetLine.Status::Approved then begin
-            TimeSheetHeader.Get(TimeSheetLine."Time Sheet No.");
-            if not CanReopenApprovedLine(TimeSheetHeader, TimeSheetLine) then
+            if not CanReopenApprovedLine(TimeSheetLine) then
                 Error(NotAllowedToReopenApprovedErr, TimeSheetLine."Time Sheet No.");
             if HasPostedTime(TimeSheetLine) then
                 Error(PostedLinesErr, TimeSheetLine."Time Sheet No.");

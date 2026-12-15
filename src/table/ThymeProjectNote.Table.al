@@ -45,6 +45,11 @@ table 50112 "Thyme Project Note"
         {
             Caption = 'Sort Key';
         }
+        // Written by the signed-in user: only they can change it
+        field(8; "Is Mine"; Boolean)
+        {
+            Caption = 'Is Mine';
+        }
     }
 
     keys
