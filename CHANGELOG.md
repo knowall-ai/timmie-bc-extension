@@ -2,6 +2,12 @@
 
 Notable changes to the Thyme BC Extension. Versions match `app.json`.
 
+## 1.31.0.1
+
+### Fixed
+
+- Time sheet API writes and submission require less than 24 hours per resource per day across all lines. Existing excess time can be reduced or removed.
+
 ## 1.31.0.0
 
 ### Added

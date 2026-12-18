@@ -8,6 +8,7 @@ codeunit 50100 "Thyme Time Sheet Actions"
     Permissions = tabledata "Time Sheet Posting Entry" = r;
 
     var
+        DailyLimitErr: Label 'Time on %1 must total less than 24 hours across all entries.', Comment = '%1 = date';
         TimeSheetOverlapErr: Label 'A time sheet already exists for resource %1 covering %2. Overlapping time sheets are not allowed.', Comment = '%1 = resource number, %2 = starting date';
         NotAllowedToCreateErr: Label 'You are not allowed to create a time sheet for resource %1. Only the resource''s time sheet owner or approver, or a time sheet administrator, can create one.', Comment = '%1 = resource number';
         NotAllowedToReopenApprovedErr: Label 'Only the approver recorded on the approved lines of time sheet %1, or a time sheet administrator, can reopen them.', Comment = '%1 = time sheet number';
@@ -83,6 +84,55 @@ codeunit 50100 "Thyme Time Sheet Actions"
         Error(NotAllowedToCreateErr, Resource."No.");
     end;
 
+    // Serialize writers on the same sheet, including the first entries on an empty day.
+    // Take the lock before reading the line's allocations for the week.
+    procedure CheckDailyHours(SheetNo: Code[20]; LineNo: Integer; EntryDate: Date; NewHours: Decimal)
+    var
+        Header: Record "Time Sheet Header";
+        Detail: Record "Time Sheet Detail";
+        PreviousHours: Decimal;
+        OtherHours: Decimal;
+    begin
+        Header.LockTable();
+        Header.Get(SheetNo);
+        Detail.SetRange("Time Sheet No.", SheetNo);
+        Detail.SetRange(Date, EntryDate);
+        Detail.SetFilter(Quantity, '>0');
+        if Detail.FindSet() then
+            repeat
+                if Detail."Time Sheet Line No." = LineNo then
+                    PreviousHours := Detail.Quantity
+                else
+                    OtherHours += Detail.Quantity;
+            until Detail.Next() = 0;
+
+        // Allow reductions so an existing over-limit day can be fixed in stages.
+        if (NewHours > PreviousHours) and (OtherHours + NewHours >= 24) then
+            Error(DailyLimitErr, EntryDate);
+    end;
+
+    local procedure CheckDaysBeforeSubmission(SheetNo: Code[20])
+    var
+        Header: Record "Time Sheet Header";
+        Detail: Record "Time Sheet Detail";
+        Totals: Dictionary of [Date, Decimal];
+        Hours: Decimal;
+    begin
+        Header.LockTable();
+        Header.Get(SheetNo);
+        Detail.SetRange("Time Sheet No.", SheetNo);
+        Detail.SetFilter(Quantity, '>0');
+        if Detail.FindSet() then
+            repeat
+                if not Totals.Get(Detail.Date, Hours) then
+                    Hours := 0;
+                Hours += Detail.Quantity;
+                if Hours >= 24 then
+                    Error(DailyLimitErr, Detail.Date);
+                Totals.Set(Detail.Date, Hours);
+            until Detail.Next() = 0;
+    end;
+
     /// <summary>
     /// Submits a time sheet for approval by submitting all open lines.
     /// </summary>
@@ -91,6 +141,7 @@ codeunit 50100 "Thyme Time Sheet Actions"
         TimeSheetLine: Record "Time Sheet Line";
         TimeSheetApprovalMgt: Codeunit "Time Sheet Approval Management";
     begin
+        CheckDaysBeforeSubmission(TimeSheetHeader."No.");
         TimeSheetLine.SetRange("Time Sheet No.", TimeSheetHeader."No.");
         TimeSheetLine.SetRange(Status, TimeSheetLine.Status::Open);
         if TimeSheetLine.FindSet() then

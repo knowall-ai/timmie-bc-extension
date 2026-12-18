@@ -181,6 +181,7 @@ page 50103 "Thyme Time Sheet Line API"
         TimeSheetHeader: Record "Time Sheet Header";
         TimeSheetDetail: Record "Time Sheet Detail";
         TimeSheetMgt: Codeunit "Time Sheet Management";
+        TimeSheetActions: Codeunit "Thyme Time Sheet Actions";
         AllocatedQty: array[7] of Decimal;
         i: Integer;
         DayDate: Date;
@@ -191,6 +192,7 @@ page 50103 "Thyme Time Sheet Line API"
         TimeSheetLine.Get(Rec."Time Sheet No.", Rec."Line No.");
         TimeSheetHeader.Get(Rec."Time Sheet No.");
 
+        TimeSheetActions.CheckDailyHours(Rec."Time Sheet No.", Rec."Line No.", TimeSheetHeader."Starting Date" + dayOfWeek - 1, hours);
         // Get current allocations from existing detail records
         for i := 1 to 7 do begin
             DayDate := TimeSheetHeader."Starting Date" + i - 1;
@@ -224,6 +226,7 @@ page 50103 "Thyme Time Sheet Line API"
         TimeSheetHeader: Record "Time Sheet Header";
         TimeSheetDetail: Record "Time Sheet Detail";
         TimeSheetMgt: Codeunit "Time Sheet Management";
+        TimeSheetActions: Codeunit "Thyme Time Sheet Actions";
         AllocatedQty: array[7] of Decimal;
         i: Integer;
         DayIndex: Integer;
@@ -238,6 +241,7 @@ page 50103 "Thyme Time Sheet Line API"
             Error('Date %1 is outside time sheet period %2 to %3',
                 entryDate, TimeSheetHeader."Starting Date", TimeSheetHeader."Ending Date");
 
+        TimeSheetActions.CheckDailyHours(Rec."Time Sheet No.", Rec."Line No.", entryDate, hours);
         // Get current allocations from existing detail records
         for i := 1 to 7 do begin
             DayDate := TimeSheetHeader."Starting Date" + i - 1;
