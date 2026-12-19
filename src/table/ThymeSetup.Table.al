@@ -39,6 +39,26 @@ table 50103 "Thyme Setup"
                     Error('Only a Thyme administrator can change the Purple Team integration.');
             end;
         }
+        field(4; "Purple Team URL"; Text[250])
+        {
+            Caption = 'Purple Team URL';
+
+            trigger OnValidate()
+            var
+                Security: Codeunit "Thyme Record Security";
+                Host: Text;
+            begin
+                if not Security.IsThymeAdmin() then
+                    Error('Only a Thyme administrator can change the Purple Team connection.');
+                if "Purple Team URL" = '' then
+                    exit;
+                Host := CopyStr("Purple Team URL", 9);
+                if (CopyStr("Purple Team URL", 1, 8) <> 'https://') or (Host = '') or
+                   (DelChr(Host, '=', 'abcdefghijklmnopqrstuvwxyz0123456789.-') <> '') or
+                   (StrPos(Host, '..') > 0) or (CopyStr(Host, 1, 1) = '.') or (Host.EndsWith('.')) then
+                    Error('Use an HTTPS host without a path, port or credentials.');
+            end;
+        }
     }
 
     keys

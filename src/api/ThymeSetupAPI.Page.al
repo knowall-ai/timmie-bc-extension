@@ -35,6 +35,10 @@ page 50112 "Thyme Setup API"
                 {
                     Caption = 'Default Billable Target %';
                 }
+                field(purpleTeamUrl; Rec."Purple Team URL")
+                {
+                    Caption = 'Purple Team URL';
+                }
                 field(purpleTeamEnabled; Rec."Purple Team Enabled")
                 {
                     Caption = 'Purple Team Enabled';
