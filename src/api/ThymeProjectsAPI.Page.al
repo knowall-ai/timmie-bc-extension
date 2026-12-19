@@ -119,7 +119,7 @@ page 50100 "Thyme Projects API"
                 {
                     Caption = 'Purple Team';
                 }
-                field(canEditPurpleTeamPolicy; CallerIsThymeAdmin)
+                field(canEditPurpleTeamPolicy; CanEditPurpleTeamPolicy)
                 {
                     Caption = 'Can Edit Purple Team Policy';
                     Editable = false;
@@ -147,6 +147,7 @@ page 50100 "Thyme Projects API"
     var
         PurpleTeamEnabled: Boolean;
         CallerIsThymeAdmin: Boolean;
+        CanEditPurpleTeamPolicy: Boolean;
         CanEditSourceLinks: Boolean;
         CanEditPlan: Boolean;
         SellToCustomerNo: Code[20];
@@ -158,6 +159,7 @@ page 50100 "Thyme Projects API"
         RecordSecurity: Codeunit "Thyme Record Security";
     begin
         CallerIsThymeAdmin := RecordSecurity.IsThymeAdmin();
+        CanEditPurpleTeamPolicy := CallerIsThymeAdmin and Rec.WritePermission();
         if Setup.ReadPermission() then
             if Setup.Get() then
                 PurpleTeamEnabled := Setup."Purple Team Enabled";
