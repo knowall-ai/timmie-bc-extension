@@ -845,3 +845,11 @@ thyme-bc-extension/
 - [Thyme Time Tracking App](https://github.com/knowall-ai/thyme)
 - [Issue #41 - BC API Limitation](https://github.com/knowall-ai/thyme/issues/41)
 - [Microsoft BC Custom API Docs](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-develop-custom-api)
+
+### Purple Team on projects
+
+The projects API returns `purpleTeamPolicy` and `canEditPurpleTeamPolicy`.
+New and existing jobs default to `Off`. `Investigate` allows investigation and retesting,
+with approval for fixes. `InvestigateAndFix` also allows eligible fixes within budget.
+Only Thyme administrators with Job write access can change this field.
+Send the project ETag with PATCH. The Portal reads the field using its existing read-only role.

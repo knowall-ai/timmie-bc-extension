@@ -110,6 +110,15 @@ page 50100 "Thyme Projects API"
                     Caption = 'Currency Code';
                     Editable = false;
                 }
+                field(purpleTeamPolicy; Rec."Thyme Purple Policy")
+                {
+                    Caption = 'Purple Team';
+                }
+                field(canEditPurpleTeamPolicy; CallerIsThymeAdmin)
+                {
+                    Caption = 'Can Edit Purple Team Policy';
+                    Editable = false;
+                }
                 field(canEditSourceLinks; CanEditSourceLinks)
                 {
                     Caption = 'Can Edit Source Links';
