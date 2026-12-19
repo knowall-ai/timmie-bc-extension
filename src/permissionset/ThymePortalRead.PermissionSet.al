@@ -33,6 +33,8 @@ permissionset 50103 "THYME PORTAL READ"
         tabledata "Thyme Project Source Link" = R,
         // The API checks the caller's setup when calculating UI capabilities.
         tabledata "User Setup" = r,
+        // User Permissions checks the caller when projects and resources calculate edit flags.
+        tabledata User = r,
         codeunit "User Permissions" = X,
         codeunit "Thyme Record Security" = X,
         codeunit "Thyme Time Sheet Actions" = X,
