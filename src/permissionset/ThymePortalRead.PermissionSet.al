@@ -13,6 +13,7 @@ permissionset 50103 "THYME PORTAL READ"
         table "Job Planning Line" = X,
         table Customer = X,
         table Resource = X,
+        table "Res. Capacity Entry" = X,
         table "Resource Unit of Measure" = X,
         table "Time Sheet Header" = X,
         table "Time Sheet Line" = X,
@@ -23,6 +24,8 @@ permissionset 50103 "THYME PORTAL READ"
         tabledata "Job Planning Line" = R,
         tabledata Customer = R,
         tabledata Resource = R,
+        // Resource.Capacity reads these entries when the resources page is opened.
+        tabledata "Res. Capacity Entry" = R,
         tabledata "Resource Unit of Measure" = R,
         tabledata "Time Sheet Header" = R,
         tabledata "Time Sheet Line" = R,
