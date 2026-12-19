@@ -26,6 +26,19 @@ table 50103 "Thyme Setup"
             MaxValue = 100;
             InitValue = 75;
         }
+        field(3; "Purple Team Enabled"; Boolean)
+        {
+            Caption = 'Purple Team Enabled';
+            InitValue = false;
+
+            trigger OnValidate()
+            var
+                Security: Codeunit "Thyme Record Security";
+            begin
+                if not Security.IsThymeAdmin() then
+                    Error('Only a Thyme administrator can change the Purple Team integration.');
+            end;
+        }
     }
 
     keys

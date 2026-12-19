@@ -110,6 +110,11 @@ page 50100 "Thyme Projects API"
                     Caption = 'Currency Code';
                     Editable = false;
                 }
+                field(purpleTeamEnabled; PurpleTeamEnabled)
+                {
+                    Caption = 'Purple Team Enabled';
+                    Editable = false;
+                }
                 field(purpleTeamPolicy; Rec."Thyme Purple Policy")
                 {
                     Caption = 'Purple Team';
@@ -140,6 +145,7 @@ page 50100 "Thyme Projects API"
     }
 
     var
+        PurpleTeamEnabled: Boolean;
         CallerIsThymeAdmin: Boolean;
         CanEditSourceLinks: Boolean;
         CanEditPlan: Boolean;
@@ -148,9 +154,13 @@ page 50100 "Thyme Projects API"
 
     trigger OnOpenPage()
     var
+        Setup: Record "Thyme Setup";
         RecordSecurity: Codeunit "Thyme Record Security";
     begin
         CallerIsThymeAdmin := RecordSecurity.IsThymeAdmin();
+        if Setup.ReadPermission() then
+            if Setup.Get() then
+                PurpleTeamEnabled := Setup."Purple Team Enabled";
         CanEditPlan := RecordSecurity.CanEditPlan();
     end;
 

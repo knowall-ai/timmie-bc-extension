@@ -853,3 +853,7 @@ New and existing jobs default to `Off`. `Investigate` allows investigation and r
 with approval for fixes. `InvestigateAndFix` also allows eligible fixes within budget.
 Only Thyme administrators with Job write access can change this field.
 Send the project ETag with PATCH. The Portal reads the field using its existing read-only role.
+
+The company switch `purpleTeamEnabled` defaults to false on `thymeSetup`. The projects API
+also returns its current value without granting the Portal access to the setup API page.
+Turning this switch off pauses connected work and keeps project selections for reactivation.
