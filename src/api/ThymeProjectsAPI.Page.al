@@ -124,6 +124,10 @@ page 50100 "Thyme Projects API"
                 {
                     Caption = 'Purple Team';
                 }
+                field(purpleTeamFixSeverity; Rec."Thyme Purple Fix Severity")
+                {
+                    Caption = 'Minimum automatic fix severity';
+                }
                 field(canEditPurpleTeamPolicy; CanEditPurpleTeamPolicy)
                 {
                     Caption = 'Can Edit Purple Team Policy';
