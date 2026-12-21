@@ -141,6 +141,11 @@ page 50104 "Thyme Resources API"
                 {
                     Caption = 'Flexible Working Days';
                 }
+                field(isAgent; Rec."Thyme AI Agent")
+                {
+                    Caption = 'AI Agent';
+                    Editable = false;
+                }
                 field(githubUsername; Rec."Thyme GitHub Username")
                 {
                     Caption = 'GitHub Username';
