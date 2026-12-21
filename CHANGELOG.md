@@ -2,6 +2,12 @@
 
 Notable changes to the Thyme BC Extension. Versions match `app.json`.
 
+## 1.35.0.0
+
+### Added
+
+- Project contacts and manager assignments on the standard Job record. The projectContacts endpoint resolves each customer's company contact and checks assignments against that company. The projectManagers picker lists User Setup records for Thyme administrators. Both endpoints respect the caller's Business Central permissions.
+
 ## 1.31.0.1
 
 ### Fixed
