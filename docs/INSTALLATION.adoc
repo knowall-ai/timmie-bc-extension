@@ -67,7 +67,7 @@ IMPORTANT: This step is *in addition to* the BC Admin Center authorization. The 
 
 To use the timesheet review, time suggestion and Thyme Setup endpoints, assign the extension's own permission sets as well (the standard D365 sets don't cover the extension's tables):
 
-* `THYME AI AGENT` - to the AI agent's Microsoft Entra application (full access to reviews and suggestions)
+* `THYME AI AGENT` - to the AI agent's Microsoft Entra application (full access to reviews and suggestions; lists the read-only opportunities, salesQuotes, customers and contacts pages with who created and changed each record. Reading those records needs a standard set such as `D365 READ`, and the names and emails need read access to the User table)
 * `THYME USER` - to Thyme users (read reviews; read and update suggestions; read the default billable target)
 * `THYME ADMIN` - to Thyme administrators who change the default billable target or need to see every user's reviews and suggestions (includes `THYME USER`)
 

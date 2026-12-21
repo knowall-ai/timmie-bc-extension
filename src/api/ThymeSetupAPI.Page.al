@@ -35,6 +35,19 @@ page 50112 "Thyme Setup API"
                 {
                     Caption = 'Default Billable Target %';
                 }
+                field(purpleTeamUrl; Rec."Purple Team URL")
+                {
+                    Caption = 'Purple Team URL';
+                }
+                field(purpleTeamEnabled; Rec."Purple Team Enabled")
+                {
+                    Caption = 'Purple Team Enabled';
+                }
+                field(canEditPurpleTeam; CanEditPurpleTeam)
+                {
+                    Caption = 'Can Edit Purple Team';
+                    Editable = false;
+                }
                 field(lastModifiedDateTime; Rec.SystemModifiedAt)
                 {
                     Caption = 'Last Modified DateTime';
@@ -44,8 +57,14 @@ page 50112 "Thyme Setup API"
         }
     }
 
+    var
+        CanEditPurpleTeam: Boolean;
+
     trigger OnOpenPage()
+    var
+        Security: Codeunit "Thyme Record Security";
     begin
+        CanEditPurpleTeam := Rec.WritePermission() and Security.IsThymeAdmin();
         // The install and upgrade codeunits create the record; this covers companies
         // created later. Users who can only read get an empty result rather than an error.
         if Rec.WritePermission() then

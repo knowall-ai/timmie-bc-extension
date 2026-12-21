@@ -110,6 +110,29 @@ page 50100 "Thyme Projects API"
                     Caption = 'Currency Code';
                     Editable = false;
                 }
+                field(purpleTeamUrl; PurpleTeamUrl)
+                {
+                    Caption = 'Purple Team URL';
+                    Editable = false;
+                }
+                field(purpleTeamEnabled; PurpleTeamEnabled)
+                {
+                    Caption = 'Purple Team Enabled';
+                    Editable = false;
+                }
+                field(purpleTeamPolicy; Rec."Thyme Purple Policy")
+                {
+                    Caption = 'Purple Team';
+                }
+                field(purpleTeamFixSeverity; Rec."Thyme Purple Fix Severity")
+                {
+                    Caption = 'Minimum automatic fix severity';
+                }
+                field(canEditPurpleTeamPolicy; CanEditPurpleTeamPolicy)
+                {
+                    Caption = 'Can Edit Purple Team Policy';
+                    Editable = false;
+                }
                 field(canEditSourceLinks; CanEditSourceLinks)
                 {
                     Caption = 'Can Edit Source Links';
@@ -131,7 +154,10 @@ page 50100 "Thyme Projects API"
     }
 
     var
+        PurpleTeamUrl: Text[250];
+        PurpleTeamEnabled: Boolean;
         CallerIsThymeAdmin: Boolean;
+        CanEditPurpleTeamPolicy: Boolean;
         CanEditSourceLinks: Boolean;
         CanEditPlan: Boolean;
         SellToCustomerNo: Code[20];
@@ -139,9 +165,16 @@ page 50100 "Thyme Projects API"
 
     trigger OnOpenPage()
     var
+        Setup: Record "Thyme Setup";
         RecordSecurity: Codeunit "Thyme Record Security";
     begin
         CallerIsThymeAdmin := RecordSecurity.IsThymeAdmin();
+        CanEditPurpleTeamPolicy := CallerIsThymeAdmin and Rec.WritePermission();
+        if Setup.ReadPermission() then
+            if Setup.Get() then begin
+                PurpleTeamUrl := Setup."Purple Team URL";
+                PurpleTeamEnabled := Setup."Purple Team Enabled";
+            end;
         CanEditPlan := RecordSecurity.CanEditPlan();
     end;
 
