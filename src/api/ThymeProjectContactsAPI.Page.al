@@ -28,8 +28,24 @@ page 50130 "Thyme Project Contacts API"
                 field(billToCompanyNo; BillToCompanyNo) { Caption = 'Billing Company Contact'; Editable = false; }
                 field(sellToContactName; Rec."Sell-to Contact") { Caption = 'Client Contact'; Editable = false; }
                 field(billToContactName; Rec."Bill-to Contact") { Caption = 'Billing Contact'; Editable = false; }
-                field(sellToContactNo; Rec."Sell-to Contact No.") { Caption = 'Client Contact No.'; }
-                field(billToContactNo; Rec."Bill-to Contact No.") { Caption = 'Billing Contact No.'; }
+                field(sellToContactNo; Rec."Sell-to Contact No.")
+                {
+                    Caption = 'Client Contact No.';
+
+                    trigger OnValidate()
+                    begin
+                        AssigningClient := true;
+                    end;
+                }
+                field(billToContactNo; Rec."Bill-to Contact No.")
+                {
+                    Caption = 'Billing Contact No.';
+
+                    trigger OnValidate()
+                    begin
+                        AssigningBilling := true;
+                    end;
+                }
                 field(projectManager; Rec."Project Manager") { Caption = 'Project Manager'; }
                 field(managerName; ManagerName) { Caption = 'Project Manager Name'; Editable = false; }
                 field(managerEmail; ManagerEmail) { Caption = 'Project Manager Email'; Editable = false; }
@@ -49,6 +65,8 @@ page 50130 "Thyme Project Contacts API"
         CanEditContacts: Boolean;
         CanEditManager: Boolean;
         IsAdmin: Boolean;
+        AssigningClient: Boolean;
+        AssigningBilling: Boolean;
         ManagerErr: Label 'Only a Thyme administrator can change the project manager.';
         ContactErr: Label 'Only a Thyme administrator or project manager can assign project contacts.';
         CompanyErr: Label 'Choose a person linked to the customer for this role.';
@@ -62,11 +80,16 @@ page 50130 "Thyme Project Contacts API"
     trigger OnAfterGetRecord()
     var
         UserSetup: Record "User Setup";
+        Person: Record Contact;
+        Relation: Record "Contact Business Relation";
     begin
+        AssigningClient := false;
+        AssigningBilling := false;
         SellToCompanyNo := CompanyContact(Rec."Sell-to Customer No.");
         BillToCompanyNo := CompanyContact(Rec."Bill-to Customer No.");
         Lookup.GetProjectManager(Rec."Project Manager", ManagerName, ManagerEmail);
-        CanEditContacts := Rec.WritePermission() and Security.CanEditProjectSourceLinks(Rec, IsAdmin);
+        CanEditContacts := Rec.WritePermission() and Person.ReadPermission() and Relation.ReadPermission() and
+                           Security.CanEditProjectSourceLinks(Rec, IsAdmin);
         CanEditManager := Rec.WritePermission() and IsAdmin and UserSetup.ReadPermission();
     end;
 
@@ -88,6 +111,16 @@ page 50130 "Thyme Project Contacts API"
         end;
         if not Security.CanEditProjectSourceLinks(Original, IsAdmin) then
             Error(ContactErr);
+        // Standard validation can copy the client contact into billing for the same
+        // customer. Preserve both fields of the role the caller left out of the PATCH.
+        if AssigningClient and not AssigningBilling then begin
+            Rec."Bill-to Contact No." := Original."Bill-to Contact No.";
+            Rec."Bill-to Contact" := Original."Bill-to Contact";
+        end;
+        if AssigningBilling and not AssigningClient then begin
+            Rec."Sell-to Contact No." := Original."Sell-to Contact No.";
+            Rec."Sell-to Contact" := Original."Sell-to Contact";
+        end;
         if Rec."Sell-to Contact No." <> Original."Sell-to Contact No." then
             CheckPerson(Rec."Sell-to Contact No.", Original."Sell-to Customer No.");
         if Rec."Bill-to Contact No." <> Original."Bill-to Contact No." then
