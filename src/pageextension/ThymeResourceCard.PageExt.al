@@ -42,6 +42,11 @@ pageextension 50100 "Thyme Resource Card" extends "Resource Card"
                     ApplicationArea = All;
                     ToolTip = 'Specifies this person''s GitHub username, so the AI agent can suggest time for their pull requests and issues. A Thyme administrator can change anyone''s; people can change their own.';
                 }
+                field("Thyme AI Agent"; Rec."Thyme AI Agent")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies whether Timmie counts this resource as an AI agent in project reports, including past time. This does not change billing or permissions.';
+                }
             }
         }
     }

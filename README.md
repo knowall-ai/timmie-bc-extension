@@ -859,3 +859,7 @@ Send the project ETag with PATCH. The Portal reads the field using its existing 
 The company switch `purpleTeamEnabled` defaults to false on `thymeSetup`. The projects API
 also returns its current value without granting the Portal access to the setup API page.
 Turning this switch off pauses connected work and keeps project selections for reactivation.
+
+### Project reporting for AI agents
+
+On the Resource Card under Thyme, select **AI Agent** for each dedicated agent resource. The resources API returns this as the read-only Boolean `isAgent`. Existing resources default to false. The flag applies to historical time as well as new entries. Keep separate resources for people and agents. It does not change the resource type, rates, access or invoicing.

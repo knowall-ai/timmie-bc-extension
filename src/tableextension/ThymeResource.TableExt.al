@@ -83,6 +83,11 @@ tableextension 50100 "Thyme Resource" extends Resource
             Caption = 'Thyme Flexible Working Days';
             DataClassification = CustomerContent;
         }
+        field(50106; "Thyme AI Agent"; Boolean)
+        {
+            Caption = 'AI Agent';
+            DataClassification = CustomerContent;
+        }
         field(50105; "Thyme GitHub Username"; Text[39])
         {
             Caption = 'GitHub Username';
