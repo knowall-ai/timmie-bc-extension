@@ -11,6 +11,20 @@
 /// </summary>
 codeunit 50110 "Thyme User Lookup"
 {
+    procedure GetProjectManager(ManagerId: Code[50]; var FullName: Text[80]; var Email: Text[250])
+    var
+        Manager: Record User;
+        UserName: Text[50];
+    begin
+        Clear(FullName);
+        Clear(Email);
+        if (ManagerId = '') or not Manager.ReadPermission() then
+            exit;
+        Manager.SetRange("User Name", ManagerId);
+        if Manager.FindFirst() then
+            GetUser(Manager."User Security ID", UserName, FullName, Email);
+    end;
+
     procedure GetUser(UserSecurityId: Guid; var UserName: Text[50]; var FullName: Text[80]; var Email: Text[250])
     var
         User: Record User;

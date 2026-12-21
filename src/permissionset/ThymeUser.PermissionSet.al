@@ -62,6 +62,9 @@ permissionset 50101 "THYME USER"
         // Indirect: reopening approved time checks none of it is posted (Thyme Time Sheet Actions)
         tabledata "Time Sheet Posting Entry" = r,
         page "Thyme Projects API" = X,
+        page "Thyme Project Contacts API" = X,
+        page "Thyme Project Managers API" = X,
+        codeunit "Thyme User Lookup" = X,
         page "Thyme Job Tasks API" = X,
         page "Thyme Time Sheet API" = X,
         page "Thyme Time Sheet Line API" = X,
